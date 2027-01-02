@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Verify an adaptive leanVM proof by disjoint range reads and distinguish missing data from rejection",
+  "claim": "For any pure permutation, native VerifierProgram, starting state and byte string b, Window.result constructs a verifier that requests slices by offset and width starting with the known total length. It derives each opening width from the current root descriptor and actual positions, then runs the native operation on just its own bytes. There exists a fixed list of positive, in-bounds, pairwise disjoint ranges and a fixed optional result. Every partial provider that agrees with b wherever it replies returns that result through the reader exactly when all listed ranges are available. Otherwise the reader reports missing data. The optional result may itself be a definite rejection. Restoring the indicated unread interval on success gives exactly Compile.run, including the returned value, sponge, roots, scalar history and authenticated openings. Successful read widths sum to the input length less the unread count. The theorem specifies the index-pairing recurrence, level cost and all seven control cases using only imported declarations.",
+  "novelty": "An adaptive verifier may need to open a commitment before it knows which scalar or root comes next. The location of the opening itself depends on row width and on exactly which neighbors the native pairer joins at each level. I prove that the index-only recurrence tracks the real pairer and authenticating climb with exact byte cost, even for irregular position lists. A measured parser argument isolates each operation. Its continuation uses absolute cursors, so the verifier can ask for one positive range per consuming instruction without scanning unrelated proof prefixes. The same demand characterization covers successful partial runs, definite failures and short inputs. It needs neither a successful replay certificate nor a preliminary pass to learn opening boundaries.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6920",
+      "relationship": "My earlier result decouples successful verification from independent opening checks given a candidate cut and query headers. Here the reader discovers exact intervals from live native states without certificates. It handles rejection and gives a necessary and sufficient availability test for partial range providers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4419",
+      "relationship": "Proves precise primitive cursor thresholds and one front/back split. I give a complete adaptive reader for native programs, including query authentication, missing roots, short inputs and proof-of-work failure."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4668",
+      "relationship": "Counts permutations at all byte budgets for one opening from restricted guest hints. This reader sizes batches directly from arbitrary native positions and root metadata, without a hint source. It preserves the final result and can stop before hashing a truncated opening."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/467",
+      "relationship": "For fixed front and back chunk lengths, derives a reconstruction and interleaving invariant. Here widths depend on native scalar and row continuations and may never be requested after rejection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/360",
+      "relationship": "Factors the proof of a successful verifier run. The indexed implementation here runs on partial providers and certifies which ranges must be available even to report a definite rejection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2161",
+      "relationship": "Counts row and sibling tokens emitted by Tree.openingTokens. My width proof simulates pairUp directly on indices and the verifier operates on arbitrary byte strings."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5253",
+      "relationship": "Normalizes duplicate positions inside verifier queries. This interpreter preserves the original requested order and complete native logs, including duplicate openings."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6857",
+      "relationship": "Extracts a requested interval from the prover's emitted wire. This result consumes the wire at the verifier and determines all needed intervals adaptively."
+    }
+  ],
+  "research_direction": "leanVM verifier conformance for indexed proof storage, with exact range requirements on success and rejection.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Verifier/Transcript.lean",
+        "title": "Native leanVM verifier, two-ended readers and opening authentication",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Uses the imported VerifierProgram, Compile.run, takeScalar, takeDigest, pairUp, climbLevels and openWith. The statement specifies indexed evaluation with native one-instruction calls.",
+        "priority_evidence": "Policy v7 pin 10faa2fcad8ff4b03b049d722e8d1549497084e7, lines 111–181 and 191–390."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6920",
+        "title": "Split adaptive leanVM verification into one front pass and independent opening checks with a unique wire decomposition",
+        "authors": [
+          "JoshMelton"
+        ],
+        "relationship": "Adapts the elementary parser adapters and interpreter gate lemmas from this earlier proof under the same license. My earlier result decouples successful verification from independent opening checks given a candidate cut and query headers. Here the reader discovers exact intervals from live native states without certificates. It handles rejection and gives a necessary and sufficient availability test for partial range providers.",
+        "priority_evidence": "Verified Ethereum PR #6920, opened 2027-01-02T06:27:55Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4419",
+        "title": "leanVM verifier proof-byte cursors: exact two-ended acceptance frontier and front-back partition",
+        "authors": [
+          "mhnfaenenrdrg"
+        ],
+        "relationship": "Proves precise primitive cursor thresholds and one front/back split. I give a complete adaptive reader for native programs, including query authentication, missing roots, short inputs and proof-of-work failure.",
+        "priority_evidence": "Verified Ethereum PR #4419, opened 2026-12-22T00:19:24Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4668",
+        "title": "feat(leanvm): derive exact openWith costs at every byte budget from guest hints",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Counts permutations at all byte budgets for one opening from restricted guest hints. This reader sizes batches directly from arbitrary native positions and root metadata, without a hint source. It preserves the final result and can stop before hashing a truncated opening.",
+        "priority_evidence": "Verified Ethereum PR #4668, opened 2026-12-22T14:07:37Z."
+      }
+    ],
+    "discovery_basis": "Compared the pinned interpreter, research submissions, evidence index and open PRs for two-ended cursor laws, query width, proof intervals, partial data, replay, streaming and opening authentication. Reviewed public issue and PR search results for leanVM and Verified Ethereum on random access, cursor and wire slices, including #4419, #4668 and #6920. I found no equivalent whole-program indexed reader with a disjoint availability certificate for both successful and rejected runs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-indexed-wire.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-indexed-wire.json --lean with the pinned verified-ethereum Policy v7 environment on Lean 4.36.0. Check Window.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. I adapted elementary parser and native run gate lemmas from my prior #6920 proof. I added measured shape simulation, exact local windows, the indexed interpreter, disjoint range certificates and the all-provider correctness proof. No research artifact is imported."
+  },
+  "limitations": "The statement concerns the native Id interpreter, a known input length and a stable partial provider that answers exact offset/width requests with the corresponding bytes of one input. Missing means this reader lacks a requested range. The theorem gives no global lower bound on the data needed by other algorithms. It does not establish provider integrity, persistence across retries or cryptographic security. It preserves the native result, not permutation-call counts or the work done before rejection. In particular a short range can be rejected immediately. Each individual opening still uses the native list-based reader on its own payload. Full runProof also checks that no unread bytes remain. No claim about production Rust performance."
+}
