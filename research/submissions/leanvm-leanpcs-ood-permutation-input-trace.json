@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Exact leanPCS initial OOD permutation-input trace and sharp distinctness boundary",
+  "claim": "For every natural size n, commitment root and arbitrary pure function f, recording the actual permutation inputs of the baseline oodPointWith preserves its returned coordinates and records exactly n states. Byte 53 of each state encodes its coordinate index modulo 256 in order. The full trace has no duplicate input states if and only if n <= 256. In particular, all inputs are distinct at every valid leanPCS size.",
+  "novelty": "The proof establishes the operational input trace of the actual initial OOD hashing routine, including a sharp boundary caused by the one-byte coordinate index. It does not merely characterize returned coordinates or count calls. Related prior work concerns returned OOD coordinates, later WHIR stages, Rust/Lean correspondence or claimSeedWith cost.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6960",
+      "relationship": "Closest output characterization of oodPointWith; our theorem records actual permutation inputs and proves their sharp distinctness boundary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6534",
+      "relationship": "Probabilistic freshness at subsequent WHIR stages under a lazy random permutation; our result concerns deterministic initial OOD hash inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6408",
+      "relationship": "Rust/Lean claim-layer correspondence and statement binding, rather than the ordered permutation-input trace."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6953",
+      "relationship": "Our accepted claimSeedWith exact permutation-cost theorem; this contribution concerns oodPointWith and input distinctness."
+    }
+  ],
+  "research_direction": "Formal characterization of transcript domain separation and operational hashing behavior in the initial leanPCS verifier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+        "title": "Pinned initial leanPCS OOD point implementation",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The artifact traces the actual imported oodPointWith definition.",
+        "priority_evidence": "Pinned source defines the tagged coordinate hash and one-byte index."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Keccak.lean",
+        "title": "Pinned Keccak absorption and padding implementation",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The proof uses the actual absorbBlockWith, absorbWith, padBlock and keccak256With definitions.",
+        "priority_evidence": "Pinned Keccak source at lines 132–152 defines the relevant block absorption and hashing."
+      }
+    ],
+    "discovery_basis": "Targeted GitHub PR searches on 2027-01-02 for oodPointWith, OOD domain separation, permutation inputs and distinct inputs. Closest PR bodies 6960 and 6534 were inspected. The search was bounded, not an exhaustive audit. Codex proved the stronger arbitrary-size characterization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-leanpcs-ood-permutation-input-trace.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-leanpcs-ood-permutation-input-trace.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd46b4f6D8D2A0A88232a4569a2553d9b66eFc9C3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AnnaSot83: research direction, operation, review and submission. ChatGPT: hypothesis development, prior-art screening and packaging. Codex: formal Lean proof implementation and local verification. Distribution license: Apache-2.0."
+  },
+  "limitations": "Input-state distinctness does not imply output distinctness or cryptographic collision resistance. The theorem does not prove full WHIR soundness, ideal-permutation security or Rust equivalence. Sizes above 256 serve only to characterize the mathematical boundary of the function; they are outside the protocol's valid size range."
+}
