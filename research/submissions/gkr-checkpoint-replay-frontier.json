@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Find every nondominated leanVM GKR checkpoint plan and regenerate the exact prover script",
+  "claim": "For any depth D and budget B in field elements, Cache.result gives an explicit planner over subsets of the m positive even levels below D. A checkpoint holds all three arrays and costs 3 times 2^(D-j) elements at level j. The planner lists exactly the feasible plans undominated in the vector of per-request regeneration multiplications, once each. Its length is at most max(1,m). Every feasible plan is matched or improved on every request by some listed plan. For any three arrays of length 2^D and every listed plan, one ascending pass per tree retains the selected arrays in a lookup closure. On demand at j, starting from the nearest retained i at or below j, with level zero always available, metered mulPairsA iteration recovers the native array using exactly 2^(D-i) minus 2^(D-j) products per tree. The selected widths give the advertised checkpoint cost. The resulting gkrStepA continuations produce exactly gkrA over the three full treeLayers lists for all challenges, including both sent roots and the final return value.",
+  "novelty": "The native script can use much less persistent storage when a child array can be regenerated. At each positive requested level the next width drops by four, so the entire smaller suffix costs less than this level. If the current level fits but the whole list does not, omitting it leaves just one maximal choice, the full suffix. Only the branch retaining it needs recursion. A request costs zero precisely at a retained level, which makes dominance equivalent to reverse inclusion. The proof joins these facts to metered activation of the native step and equality of the full adaptive script. For example, at D=16 with 49,152 cells, keeping just level 2 minimizes worst-request products while keeping the even levels from 4 through 14 minimizes total products.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4553",
+      "relationship": "Gives a sharp minimum for lists of arrays supplied directly to gkrA and explicitly leaves recomputation open. I keep selected levels between calls and reconstruct the remaining inputs of gkrStepA on demand. The budget therefore measures a different resource."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3428",
+      "relationship": "Proves exactly which child layers the walk reads. I use that schedule and independently prove the closure-based walk correct. The frontier concerns which requested levels to materialize between calls."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4985",
+      "relationship": "Optimizes proof scalars and sponge permutations over protocol step schedules. I hold the protocol fixed and vary which product arrays survive warm-up."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/608",
+      "relationship": "Relates stable Rust to the native script including sparse leaves. I give a different Lean prover implementation with an exact resource tradeoff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2181",
+      "relationship": "States sizes and entries for dense product trees and folds. Here the metered recurrence counts all products between a checkpoint and a demand and feeds the regenerated result to the protocol."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6124",
+      "relationship": "Prunes identity products based on live masks. I use every dense multiplication at each regenerated level and choose where regeneration begins."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6972",
+      "relationship": "My earlier arena result assigns commitment tree slots for multiple adaptive programs. This prover keeps internal arrays for one product forest, allowing evicted layers to be regenerated."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/issues/352#issuecomment-5938442984",
+      "relationship": "Upstream optimization notes discuss the general storage versus recomputation tradeoff and suggest preallocating full GKR levels. Here the decision is which whole layers to retain for a fixed budget."
+    }
+  ],
+  "research_direction": "Executable leanVM prover conformance with a fixed budget for persistent product-tree layers.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Gkr.lean",
+        "title": "The batched GKR over three product trees, executable",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Uses the imported mulPairsA, treeLayers, gkrStepA and gkrA. The new walk builds continuations for the requested even levels and meters the product regeneration inside each continuation.",
+        "priority_evidence": "Policy v7 pin 10faa2fcad8ff4b03b049d722e8d1549497084e7, lines 25–32 and 75–109."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Bus.lean",
+        "title": "The bus prover and the product trees in busFast",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The three-tree expression that this transformation replaces occurs in busFast. The theorem assumes equal power-of-two widths directly.",
+        "priority_evidence": "Policy v7 pin 10faa2fcad8ff4b03b049d722e8d1549497084e7, lines 126–135."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4553",
+        "title": "feat(prover): prove the minimum layer storage for leanVM bus GKR",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Gives a sharp minimum for lists of arrays supplied directly to gkrA and explicitly leaves recomputation open. I keep selected levels between calls and reconstruct the remaining inputs of gkrStepA on demand. The budget therefore measures a different resource.",
+        "priority_evidence": "Verified Ethereum PR #4553, opened 2026-12-22T07:41:35Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3428",
+        "title": "leanVM batched GKR prover walk reads exactly the even layers: odd layers invisible, every even layer sharp (formal)",
+        "authors": [
+          "chuanqili77"
+        ],
+        "relationship": "Proves exactly which child layers the walk reads. I use that schedule and independently prove the closure-based walk correct. The frontier concerns which requested levels to materialize between calls.",
+        "priority_evidence": "Verified Ethereum PR #3428, opened 2026-12-19T02:17:36Z."
+      }
+    ],
+    "discovery_basis": "Compared the pinned leanVM GKR and bus code, research records, live evidence and open PRs for product layers, storage, checkpointing, replay, recomputation and walk schedules. Reviewed #4553, #3428, #4985 and related work, public GitHub searches in Verified Ethereum and leanVM, and the optimization notes in leanVM issue 352. I found no equivalent exact budget frontier for regenerating child inputs of the native GKR script."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gkr-checkpoint-replay-frontier.json",
+    "reproduce": "Run pnp check research/submissions/gkr-checkpoint-replay-frontier.json --lean with the pinned verified-ethereum Policy v7 environment on Lean 4.36.0. Check Cache.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. I designed the planner and implemented the metered replay, proved the exact frontier and full script identity, and tested both against the native definitions and a separate subset oracle. No prior research artifact is imported."
+  },
+  "limitations": "The frontier compares fixed synchronized subsets of whole positive even layers below D. Each request uses dense adjacent products from its closest checkpoint, with no reuse of transient results across requests. The budget excludes immutable leaves, roots, array headers, closures and scratch space. The vector excludes common warm-up work and all round computations. Other schemes can use odd checkpoints, partial arrays, independent tree choices, sparse multiplication or dynamic eviction. No global peak-memory bound, wall-time gain, Rust equivalence, verifier acceptance or cryptographic property is claimed."
+}
